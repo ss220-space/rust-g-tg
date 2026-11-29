@@ -63,7 +63,7 @@ pub fn start<F: FnOnce() -> Output + Send + 'static>(f: F) -> JobId {
                 map: Default::default(),
                 next_job: 0,
                 pool: Builder::new()
-                    .thread_stack_size(512 * 1024)
+                    .thread_stack_size(2 * 1024 * 1024)
                     .num_threads(64)
                     .build(),
             });
