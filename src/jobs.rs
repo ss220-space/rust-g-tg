@@ -2,7 +2,7 @@
 //! Job system
 use std::{
     collections::hash_map::{Entry, HashMap},
-    sync::{mpsc, Mutex},
+    sync::{Mutex, mpsc},
 };
 use workerpool::Builder;
 use workerpool::Pool;
