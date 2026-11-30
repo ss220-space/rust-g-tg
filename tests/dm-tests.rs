@@ -35,6 +35,13 @@ fn sqlite() {
     run_dm_tests("sqlite", false);
 }
 
+/// Ends the world while a job still runs on a pool thread, as a server can at shutdown.
+#[cfg(feature = "sqlite")]
+#[test]
+fn unload() {
+    run_dm_tests("unload", false);
+}
+
 #[cfg(feature = "toml")]
 #[test]
 fn toml() {
