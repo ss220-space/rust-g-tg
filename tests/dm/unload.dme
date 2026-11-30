@@ -1,0 +1,9 @@
+#include "common.dm"
+
+/test/proc/end_world_with_a_running_job()
+	var/list/opened = json_decode(rustg_sqlite_open(":memory:", RUSTG_SQLITE_READ_WRITE))
+	if (opened["status"] != "ok")
+		CRASH("open failed: [json_encode(opened)]")
+	var/job = rustg_sqlite_query_async(opened["handle"], "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 20000000) SELECT count(*) FROM c", null)
+	if (rustg_sqlite_check_query(job) != RUSTG_JOB_NO_RESULTS_YET)
+		CRASH("the slow query finished before the world ended")
