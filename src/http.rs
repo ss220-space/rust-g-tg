@@ -46,7 +46,7 @@ byond_fn!(fn http_request_async(method, url, body, headers, options) {
         Err(e) => return Some(e.to_string())
     };
 
-    Some(jobs::start(move || {
+    Some(jobs::start_on(jobs::Kind::Http, move || {
         match submit_request(req) {
             Ok(r) => r,
             Err(e) => e.to_string()

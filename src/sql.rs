@@ -54,7 +54,7 @@ byond_fn!(fn sql_query_async(handle, query, params) {
     let handle = handle.to_owned();
     let query = query.to_owned();
     let params = params.to_owned();
-    Some(jobs::start(move || {
+    Some(jobs::start_on(jobs::Kind::Sql, move || {
         match do_query(&handle, &query, &params) {
             Ok(o) => o.to_string(),
             Err(e) => err_to_json(e)
@@ -110,9 +110,11 @@ static POOL: Lazy<DashMap<usize, Pool>> = Lazy::new(DashMap::new);
 static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
 fn sql_connect(options: ConnectOptions) -> Result<serde_json::Value, Box<dyn Error>> {
+    let max_threads = options.max_threads.unwrap_or(DEFAULT_MAX_THREADS);
+    jobs::note_sql_connections(max_threads);
     let pool_constraints = PoolConstraints::new(
         options.min_threads.unwrap_or(DEFAULT_MIN_THREADS),
-        options.max_threads.unwrap_or(DEFAULT_MAX_THREADS),
+        max_threads,
     )
     .unwrap_or(PoolConstraints::new_const::<
         DEFAULT_MIN_THREADS,
