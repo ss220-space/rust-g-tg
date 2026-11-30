@@ -11,7 +11,7 @@ temp_targets = { cpu = 79, case = 72 }
 var/test_json = @{"{"database":{"data":[["delta","phi"]],"enabled":1,"ports":[8000,25565],"temp_targets":{"case":72,"cpu":79}}}"}
 
 /test/proc/check_toml_file2json()
-    rustg_file_write(test_toml, "tmp/test.toml", "false")
+    rustg_file_write(test_toml, "tmp/test.toml")
 
     var/toml_output = rustg_read_toml_file("tmp/test.toml")
     fdel("tmp/test.toml")
@@ -21,7 +21,7 @@ var/test_json = @{"{"database":{"data":[["delta","phi"]],"enabled":1,"ports":[80
 
 /test/proc/check_rustg_toml_encode()
     var/json_value = json_decode(test_json)
-    rustg_file_write(rustg_toml_encode(json_value), "tmp/test_encode.toml", "false")
+    rustg_file_write(rustg_toml_encode(json_value), "tmp/test_encode.toml")
     var/toml_output = rustg_read_toml_file("tmp/test_encode.toml")
     fdel("tmp/test_encode.toml")
 

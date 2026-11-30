@@ -58,8 +58,6 @@ pub mod sound_len;
 pub mod sql;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
-#[cfg(feature = "text")]
-pub mod text;
 #[cfg(feature = "time")]
 pub mod time;
 #[cfg(feature = "toml")]

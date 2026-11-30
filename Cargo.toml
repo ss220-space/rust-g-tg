@@ -83,7 +83,6 @@ qrcode = { version = "0.14.1", optional = true, features = ["image", "svg"]}
 zeroize = { version = "1.9", optional = true }
 iconforge = { version = "1.0.3", optional = true, features = ["spritesheet", "gags"] }
 workerpool = "1.2.1"
-translit = { version = "0.5.0", optional = true }
 
 [features]
 default = [
@@ -131,7 +130,6 @@ all = [
     "sanitize",
     "sound_len",
     "sql",
-    "text",
     "time",
     "toml",
     "url",
@@ -151,7 +149,7 @@ batchnoise = ["dbpnoise"]
 cave_system_generator = ["rand", "rayon", "serde", "serde_json"]
 cellularnoise = ["rand", "rayon"]
 dmi = ["dep:dmi", "png", "image", "qrcode", "serde_repr"]
-file = ["base64"]
+file = []
 git = ["gix", "chrono"]
 hash = [
     "base32",
@@ -188,7 +186,6 @@ poissonnoise = ["fast_poisson"]
 redis_pubsub = ["flume", "redis", "serde", "serde_json"]
 redis_reliablequeue = ["flume", "redis", "serde", "serde_json"]
 sqlite = ["rusqlite", "serde", "serde_json", "jobs", "url-dep"]
-text = ["translit"]
 unzip = ["zip", "jobs"]
 worleynoise = ["rand", "rayon"]
 
