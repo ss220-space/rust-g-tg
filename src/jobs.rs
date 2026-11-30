@@ -92,6 +92,40 @@ fn new_pool(threads: usize) -> Pool<ThunkWorker<Output>> {
         .build()
 }
 
+/// Keeps rust_g.dll loaded until the process exits. BYOND unloads it when the world ends, and a pool
+/// worker still inside its code then crashes the process (0xC0000005); pinned, the workers just end with the process.
+#[cfg(windows)]
+fn pin_library() {
+    use std::ffi::c_void;
+    use std::sync::Once;
+
+    const GET_MODULE_HANDLE_EX_FLAG_PIN: u32 = 0x1;
+    const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 0x4;
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetModuleHandleExW(flags: u32, module_name: *const u16, module: *mut *mut c_void)
+        -> i32;
+    }
+
+    static PINNED: Once = Once::new();
+    PINNED.call_once(|| {
+        let mut module = std::ptr::null_mut();
+        // SAFETY: with FROM_ADDRESS, `module_name` is read as an address inside this DLL (this function),
+        // and `module` is a valid place for the returned handle.
+        unsafe {
+            GetModuleHandleExW(
+                GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
+                (pin_library as *const ()).cast::<u16>(),
+                &mut module,
+            );
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn pin_library() {}
+
 #[derive(Default)]
 struct Jobs {
     map: HashMap<JobId, Job>,
@@ -101,7 +135,10 @@ struct Jobs {
 
 impl Jobs {
     fn pool(&mut self, kind: Kind) -> &Pool<ThunkWorker<Output>> {
-        self.pools[kind as usize].get_or_insert_with(|| new_pool(pool_size(kind)))
+        self.pools[kind as usize].get_or_insert_with(|| {
+            pin_library();
+            new_pool(pool_size(kind))
+        })
     }
 
     fn start<F: FnOnce() -> Output + Send + 'static>(&mut self, kind: Kind, f: F) -> JobId {
