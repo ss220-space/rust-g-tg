@@ -22,7 +22,8 @@ jobs:
         with:
           name: Windows Build
           workflow: rust.yml
-          branch: master
+          commit: ${{ github.sha }}
+          event: push
           path: ./artifacts/windows
 
       - name: Download Linux Build Artifact
@@ -30,7 +31,8 @@ jobs:
         with:
           name: Linux Build
           workflow: rust.yml
-          branch: master
+          commit: ${{ github.sha }}
+          event: push
           path: ./artifacts/linux
 
       - name: Create Release
