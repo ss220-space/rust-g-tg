@@ -20,10 +20,11 @@
  * list(
  *     "name": string,
  *     "dirs": 1 | 4 | 8,
- *     "delays"?: list(number, ...),
+ *     "delay"?: list(number, ...),
  *     "rewind"?: TRUE | FALSE,
  *     "movement"?: TRUE | FALSE,
- *     "loop"?: number
+ *     "loop_count"?: number,
+ *     "hotspot"?: list(x, y, frame)
  * )
  */
 
