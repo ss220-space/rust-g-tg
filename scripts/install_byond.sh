@@ -30,7 +30,12 @@ else
         fi
     fi
 
-    unzip byond.zip
+    # The Windows runner image has no unzip, the Linux one has no guarantee of 7z.
+    if [ "$IS_WINDOWS" -eq 1 ]; then
+        7z x -y byond.zip
+    else
+        unzip byond.zip
+    fi
     rm byond.zip
 
     if [ "$IS_WINDOWS" -eq 0 ]; then
