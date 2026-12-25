@@ -72,14 +72,14 @@ fn append(data: &str, path: &str) -> Result<usize> {
     }
 
     let mut file = BufWriter::new(OpenOptions::new().append(true).create(true).open(path)?);
-    let written = file.write(data.as_bytes())?;
+    file.write_all(data.as_bytes())?;
 
     file.flush()?;
     file.into_inner()
         .map_err(|e| std::io::Error::new(e.error().kind(), e.error().to_string()))?
         .sync_all()?;
 
-    Ok(written)
+    Ok(data.len())
 }
 
 fn get_line_count(path: &str) -> Result<u32> {
