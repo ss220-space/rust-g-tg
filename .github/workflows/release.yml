@@ -16,6 +16,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The library reports the crate version to DM, so a tag that differs
+      # from it would publish a build that calls itself another release.
+      - name: Check that the tag is the crate version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "rust-g") | .version')
+          if [ "$TAG" != "$version" ]; then
+            echo "::error file=Cargo.toml::Tag '$TAG' differs from the crate version '$version'. Set the version in Cargo.toml and Cargo.lock on master and wait for its build, then delete this tag and tag that commit."
+            exit 1
+          fi
+
       # Download 32-bit artifacts
       - name: Download Windows Build Artifact
         uses: dawidd6/action-download-artifact@v21
