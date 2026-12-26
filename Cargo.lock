@@ -3454,7 +3454,7 @@ dependencies = [
 
 [[package]]
 name = "rust-g"
-version = "7.1.1-ss1984"
+version = "7.1.2-ss1984"
 dependencies = [
  "aho-corasick",
  "ammonia",
